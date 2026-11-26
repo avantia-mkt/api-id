@@ -1,0 +1,5 @@
+# Al construir solo hace falta requirements.txt: así los certificados de ssl/,
+# los logs y el resto del código no se envían a Docker ni acaban en la imagen.
+*
+!data/requirements.txt
+!conf312/Dockerfile

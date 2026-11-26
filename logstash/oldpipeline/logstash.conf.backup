@@ -1,0 +1,93 @@
+input {
+    #jdbc {
+    #    jdbc_driver_library => "/usr/share/logstash/data/mysql-connector-java-5.1.42-bin.jar"
+    #    jdbc_driver_class => "com.mysql.jdbc.Driver"
+    #    jdbc_connection_string => "jdbc:mysql://192.168.2.7:3306/detectycs"
+    #    jdbc_user => "root_crm"
+    #    jdbc_password => "1Oi0I972"
+    #    jdbc_paging_enabled => true
+    #    statement => "SELECT NOM AS nombre_titular, APELLIDO1 AS apellido1_titular, APELLIDO2 AS apellido2_titular, DOMICILIO AS dir, LOCALIDAD AS localidad, PROVINCIA AS provincia, TLF1 AS numero_telefono FROM mostoles_salida"
+    #       type => "detectycs-mostoles"
+    #}
+    
+    #jdbc {
+    #    jdbc_driver_library => "/usr/share/logstash/data/mysql-connector-java-5.1.42-bin.jar"
+    #    jdbc_driver_class => "com.mysql.jdbc.Driver"
+    #    jdbc_connection_string => "jdbc:mysql://192.168.2.7:3306/rememori"
+    #    jdbc_user => "root_crm"
+    #    jdbc_password => "1Oi0I972"
+    #    jdbc_paging_enabled => true
+    #    statement => "SELECT NOM AS nombre_titular, APELLIDO1 AS apellido1_titular, APELLIDO2 AS apellido2_titular, LOCATION_PLACE_NAME AS #localidad, FECHA AS fecha, AGE AS edad, SEXO AS sexo, BODY AS body FROM rememori"
+    #       type => "rememori"
+    #}
+
+    #jdbc {
+    #    jdbc_driver_library => "/usr/share/logstash/data/mysql-connector-java-5.1.42-bin.jar"
+    #    jdbc_driver_class => "com.mysql.jdbc.Driver"
+    #    jdbc_connection_string => "jdbc:mysql://oficina.avantia.es:3306/rememori"
+    #    jdbc_user => "root_crm"
+    #    jdbc_password => "1Oi0I972"
+    #    jdbc_paging_enabled => true
+    #    statement => "SELECT id AS id, nom AS name, apellido1_idx AS surName1, apellido2_idx AS surName2, localidad_idx AS city, FECHA AS #date, AGE AS age, SEXO AS gender, BODY AS body FROM rememori"
+    #       type => "decesos"
+    #}
+    #jdbc {
+    #    jdbc_driver_library => "/usr/share/logstash/data/mysql-connector-java-5.1.45-bin.jar"
+    #    jdbc_driver_class => "com.mysql.jdbc.Driver"
+    #    #jdbc_connection_string => "jdbc:mysql://avantia.asuscomm.com:5555/infoempresa"
+    #    jdbc_connection_string => "jdbc:mysql://192.168.2.7:3306/infoempresa"
+    #    jdbc_user => "root_crm"
+    #    jdbc_password => "1Oi0I972"
+    #    jdbc_paging_enabled => true
+    #    statement => "SELECT id, taxID, legalName, name, streetaddress, postalCode, addressLocality, addressRegion, latitude, longitude, legalForm, status, telephone, foundingdate AS fdo, url, isicV4, cnae AS cnaefull, description, numEmployees, annualTurnover, mostRecentAccounts, previousCompanyNames FROM empresas"
+    #       type => "cnae"
+    #}
+
+    jdbc {
+        jdbc_driver_library => "/usr/share/logstash/data/mysql-connector-java-5.1.45-bin.jar"
+        jdbc_driver_class => "com.mysql.jdbc.Driver"
+        jdbc_connection_string => "jdbc:mysql://192.168.2.7:3306/boetrafico"
+        jdbc_user => "root_crm"
+        jdbc_password => "1Oi0I972"
+        jdbc_paging_enabled => true
+        statement => "SELECT id AS id, nombre_idx AS name, apellido1_idx AS surName1, apellido2_idx AS surName2, localidad_idx AS city, nif_idx AS nif, rzs_idx AS companyName, matricula_idx AS registrationNumber, tipopersona_idx AS tipopersona, tipomatricula_idx AS tipomatricula FROM notificaciones"
+           type => "boe"
+    }
+    
+	tcp {
+		port => 5000
+	}
+}
+
+## Add your filters / logstash plugins configuration here
+filter{
+    if [type] == "cnae" {
+	date { 
+		match => ["fdo", "yyyy-MM-dd", "dd/MM/yyyy"]
+		target => "foundingdate"
+	}
+        mutate {
+            split => { "cnaefull" => " - " }
+            add_field => {
+                "activity" => "%{cnaefull[1]}"
+                "cnae" => "%{cnaefull[0]}"
+            }            
+	    remove_field => ["fdo"]
+            #update => {
+            #    "cnae" =>  "%{cnae.0}"
+            #}
+        }
+    }
+}
+output {
+	stdout {
+		codec => plain
+	}
+
+	
+    elasticsearch {
+        hosts => "elasticsearch:9200"
+        index => "%{type}-%{+YYYY.MM.dd}"
+
+    }
+}

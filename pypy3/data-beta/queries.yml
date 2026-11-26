@@ -1,0 +1,265 @@
+- index: datosabonado-*
+  clientes:
+    - GDC
+    - GDC_1
+    - GDC_rules
+    - Avantia
+    - Trulioo
+    - MailTeck
+    - DeyDe
+    - Experian
+    - eliminar
+  min_score: 15
+  size: 1
+  fields:
+    - name: name
+      min_match: 70%
+      boost: 1.25
+      fuzzy: true
+      _name: firstname
+
+    - name: surname1
+      min_match: 70%
+      boost: 1.25
+      fuzzy: true
+      _name: surname1
+
+    - name: surname2
+      min_match: 70%
+      boost: 1.10
+      fuzzy: true
+      _name: surname2
+
+    - name: rzs
+      min_match: 70%
+      boost: 1.25
+      fuzzy: true
+      _name: companyname
+      dependencies:
+        - nombre_titular
+        - apellido1_titular
+        - apellido2_titular
+
+    - name: tel
+      min_match: 100%
+      boost: 1.5
+      _name: phonenumber
+
+    - name: via
+      min_match: 50%
+      boost: 0.8
+      fuzzy: true
+      _name: address
+
+    - name: cod_postal
+      min_match: 100%
+      boost: 1.2
+      _name: zipcode
+
+    - name: localidad
+      min_match: 70%
+      boost: 1.0
+      fuzzy: true
+      _name: city
+
+- index: paginasamarillas-*
+  clientes:
+    - GDC
+    - GDC_1
+    - GDC_rules
+    - Avantia
+    - Trulioo
+    - MailTeck
+    - DeyDe
+    - Experian
+    - eliminar
+  min_score: 5
+  size: 1
+  fields:
+    - name: razonsocial_titular
+      min_match: 70%
+      boost: 1.25
+      fuzzy: true
+      _name: companyname
+
+    - name: numero_telefono
+      min_match: 100%
+      boost: 1.5
+      _name: phonenumber
+
+    - name: nombre_via
+      min_match: 50%
+      boost: 0.8
+      fuzzy: true
+      _name: address
+
+    - name: codigo_postal
+      min_match: 100%
+      boost: 1.2
+      _name: zipcode
+
+    - name: localidad
+      min_match: 70%
+      boost: 1.0
+      fuzzy: true
+      _name: city
+
+- index: boe-*
+  clientes:
+    - GDC
+    - GDC_1
+    - GDC_rules
+    - Avantia
+    - Trulioo
+    - MailTeck
+    - DeyDe
+    - eliminar
+  min_score: 5
+  size: 1
+  fields:
+    - name: name
+      min_match: 70%
+      boost: 1.25
+      fuzzy: true
+      _name: firstname
+
+    - name: surname1
+      min_match: 70%
+      boost: 1.25
+      fuzzy: true
+
+    - name: surname2
+      min_match: 70%
+      boost: 1.10
+      fuzzy: true
+
+    - name: companyname
+      min_match: 70%
+      boost: 1.25
+      fuzzy: true
+      dependencies:
+        - name
+        - surname1
+        - surname2
+
+    - name: nif
+      min_match: 100%
+      boost: 1.5
+
+    - name: city
+      min_match: 70%
+      boost: 1.0
+      fuzzy: true
+
+- index: decesos-*
+  clientes:
+    - GDC
+    - Avantia
+    - Trulioo
+    - MailTeck
+    - DeyDe
+    - eliminar
+  min_score: 5
+  size: 1
+  fields:
+    - name: nombre_titular
+      min_match: 70%
+      boost: 1.25
+      fuzzy: true
+      _name: firstname
+
+    - name: apellido1_titular
+      min_match: 70%
+      boost: 1.25
+      fuzzy: true
+      _name: surname1
+
+    - name: apellido2_titular
+      min_match: 70%
+      boost: 1.10
+      fuzzy: true
+      _name: surname2
+
+    - name: localidad
+      min_match: 70%
+      boost: 1.0
+      fuzzy: true
+      _name: city
+
+- index: av_pt*
+  clientes:
+    - GDC_PT
+    - Avantia
+  min_score: 5
+  size: 1
+  fields:
+    - name: firstname
+      min_match: 0%
+      boost: 1.25
+      fuzzy: true
+      _name: firstname
+    - name: surname1
+      min_match: 0%
+      boost: 1.30
+      fuzzy: true
+      _name: surname1
+    - name: fullname
+      min_match: 0%
+      boost: 1.20
+      fuzzy: true
+      _name: fullname
+    - name: address
+      min_match: 0%
+      boost: 1.1
+      fuzzy: true
+      _name: address
+    - name: zip
+      min_match: 0%
+      boost: 1.2
+      _name: zipcode
+    - name: city
+      min_match: 0%
+      boost: 1.2
+      fuzzy: true
+      _name: city
+    - name: phone
+      min_match: 0%
+      boost: 1.7
+      _name: phonenumber
+
+- index: gibraltar_telecom*
+  clientes:
+    - GDC_GI
+    - Avantia
+  min_score: 0
+  size: 1
+  fields:
+    - name: firstname
+      min_match: 0%
+      boost: 1.25
+      fuzzy: true
+      _name: firstname
+    - name: surname1
+      min_match: 0%
+      boost: 3.0
+      fuzzy: true
+      _name: surname1
+    - name: fullname
+      min_match: 0%
+      boost: 1.20
+      fuzzy: true
+      _name: fullname
+    - name: address
+      min_match: 0%
+      boost: 3.0
+      fuzzy: true
+      _name: address
+    - name: city
+      min_match: 0%
+      boost: 1.2
+      fuzzy: true
+      _name: city
+    - name: phonenumber
+      min_match: 0%
+      boost: 4.5
+      _name: phonenumber

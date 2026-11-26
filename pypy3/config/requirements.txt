@@ -1,0 +1,6 @@
+elasticsearch
+requests
+beautifulsoup4
+gunicorn
+pyjwt
+falcon

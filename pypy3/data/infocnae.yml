@@ -1,0 +1,23 @@
+- index: business-*
+  clientes:
+    - GDC
+    - GDC_1
+    - DeyDe
+    - Avantia
+    - Trulioo
+    - MailTeck
+    - eliminar
+  min_score: 1
+  size: 1
+  fields:
+    - name: name
+      min_match: 20%
+      boost: 1
+      fuzzy: true
+      _name: name
+
+    - name: taxid
+      min_match: 100%
+      boost: 1
+      fuzzy: false
+      _name: taxid

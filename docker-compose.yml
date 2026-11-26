@@ -1,0 +1,128 @@
+version: '2'
+services:
+    portainer:
+        image: portainer/portainer
+        restart: always
+        ports:
+           - 5601:9000
+           - 8001:8000
+        volumes:
+           - /var/run/docker.sock/:/var/run/docker.sock
+           - portainer_data:/data
+
+#services:
+    elasticsearch:
+        build:
+            context: ./elasticsearch/
+        volumes:
+            - ./elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
+            - ./elasticsearch/data/:/usr/share/elasticsearch/data/
+        ports:
+            - "9200:9200"
+            - "9300:9300"
+#        restart: always
+        environment:
+            ES_JAVA_OPTS: "-Xmx1g -Xms1g"
+        networks:
+            - elk
+    pypy3:
+        # Imagen Python 3.12 (antes PyPy 3.8). Las librerías se instalan en la imagen a partir de
+        # pypy3/data/requirements.txt; si cambias ese fichero: docker compose build pypy3 pypy3beta
+        build:
+            context: ./pypy3
+            dockerfile: conf312/Dockerfile
+        volumes:
+            - ./pypy3/data:/home/falcon
+        tty: true
+        command: /bin/bash /home/falcon/run.sh
+    #                                restart:    always
+        ports:
+            - "8000:8000"
+        networks:
+            - elk
+        depends_on:
+            - elasticsearch
+    
+    logstash:
+        build: logstash/
+        volumes:
+            - ./logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml
+            - ./logstash/pipeline:/usr/share/logstash/pipeline
+            - ./logstash/data/:/usr/share/logstash/data/
+        ports:
+            - "5000:5000"
+        environment:
+            LS_JAVA_OPTS: "-Xmx1g -Xms1g"
+        networks:
+            - elk
+        depends_on:
+            - elasticsearch
+    # elasticsearch73:
+    #     build:
+    #         context: elasticsearch73/
+    #         args:
+    #             ELK_VERSION: 7.3.1
+    #     volumes:
+    #         - ./elasticsearch73/config/elasticsearch.yml:/usr/share/elasticsearch73/config/elasticsearch.yml:ro
+    #         - ./elasticsearch73/data/:/usr/share/elasticsearch73/data/
+    #     ports:
+    #         - "9201:9201"
+    #         - "9301:9301"
+    #     environment:
+    #         ES_JAVA_OPTS: "-Xmx1g -Xms1g"
+    # #                        ELASTIC_PASSWORD:    "api_LorSanIni#181327$"
+    #     networks:
+    #         - elk
+
+    # logstash73:
+    #     build:
+    #         context: logstash73/
+    #         args:
+    #             ELK_VERSION: 7.3.1
+    #     volumes:
+    #         - ./logstash73/config/logstash.yml:/usr/share/logstash73/config/logstash.yml:ro
+    #         - ./logstash73/pipeline:/usr/share/logstash73/pipeline:ro
+    #     ports:
+    #         - "5001:5000"
+    #         - "9601:9600"
+    #     environment:
+    #         LS_JAVA_OPTS: "-Xmx1g -Xms1g"
+    #     networks:
+    #         - elk
+    #     depends_on:
+    #         - elasticsearch73
+
+    # kibana73:
+    #     build:
+    #         context: kibana73/
+    #         args:
+    #             ELK_VERSION:    7.3.1
+    #     volumes:
+    #         - ./kibana73/config/kibana.yml:/usr/share/kibana73/config/kibana.yml:ro
+    #     ports:
+    #         - "5601:5601"
+    #     networks:
+    #         - elk
+    #     depends_on:
+    #         - elasticsearch73
+    pypy3beta:
+        build:
+            context: ./pypy3
+            dockerfile: conf312/Dockerfile
+        volumes:
+            - ./pypy3/data-beta:/home/falcon
+    #                                restart:    always
+        tty: true
+        command: /bin/bash /home/falcon/run.sh
+    # #                                restart:    always                                
+        ports:
+            - "8002:8000"
+        networks:
+            - elk
+        depends_on:
+            - elasticsearch
+networks:
+    elk:
+#        driver: bridge
+volumes:
+    portainer_data:
